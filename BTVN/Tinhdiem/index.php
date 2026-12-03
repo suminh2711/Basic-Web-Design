@@ -21,54 +21,63 @@ if (isset($_GET['edit'])) {
     <meta charset="UTF-8">
     <title>Quản lý sản phẩm</title>
     <style>
-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-}
+        h1{
+            text-align: center;
+            color: #1976d2;
+        }
+        form{
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
 
-th, td {
-    padding: 14px;
-    border: 1px solid #bbdefb;
-    text-align: center;
-}
+        th, td {
+            padding: 14px;
+            border: 1px solid #bbdefb;
+            text-align: center;
+        }
 
-th {
-    background: #1976d2;
-    color: white;
-}
+        th {
+            background: #1976d2;
+            color: white;
+        }
 
-tr:nth-child(even) {
-    background: #e3f2fd;
-}
+        tr:nth-child(even) {
+            background: #e3f2fd;
+        }
 
-.action {
-    display: flex;
-    justify-content: center;
-    gap: 8px;
-}
+        .action {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+        }
 
-.edit {
-    background: #ff9800;
-}
+        .edit {
+            background: #ff9800;
+        }
 
-.delete {
-    background: #f44336;
-}
+        .delete {
+            background: #f44336;
+        }
 
-.edit, .delete {
-    padding: 8px 15px;
-    border: none;
-    border-radius: 5px;
-    color: white;
-}
-</style>
+        .edit, .delete {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 5px;
+            color: white;
+        }
+        </style>
 
 </head>
 
-<body>
+    <body>
 
-<div class="container">
+    <div class="container">
 
     <h1>QUẢN LÝ SẢN PHẨM</h1>
 
