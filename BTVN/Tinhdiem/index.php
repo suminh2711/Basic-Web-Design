@@ -1,6 +1,18 @@
 
 <?php
 session_start();
+
+// Lấy sản phẩm cần sửa
+$editProduct = null;
+
+if (isset($_GET['edit'])) {
+
+    $id = $_GET['edit'];
+
+    if (isset($_SESSION['products'][$id])) {
+        $editProduct = $_SESSION['products'][$id];
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -9,127 +21,191 @@ session_start();
     <meta charset="UTF-8">
     <title>Quản lý sản phẩm</title>
     <style>
-        * {
-            box-sizing: border-box;
-        }
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+}
 
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #e3f2fd;
-            margin: 0;
-            padding: 30px;
-        }
+th, td {
+    padding: 14px;
+    border: 1px solid #bbdefb;
+    text-align: center;
+}
 
-        h1, h2 {
-            color: #1565c0;
-            text-align: center;
-        }
+th {
+    background: #1976d2;
+    color: white;
+}
 
-        form, #productList {
-            background-color: white;
-            max-width: 600px;
-            margin: 25px auto;
-            padding: 25px;
-            border-radius: 12px;
-            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-        }
+tr:nth-child(even) {
+    background: #e3f2fd;
+}
 
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-        }
+.action {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+}
 
-        input {
-            width: 100%;
-            padding: 12px;
-            margin-bottom: 18px;
-            border: 1px solid #90caf9;
-            border-radius: 6px;
-            font-size: 15px;
-        }
+.edit {
+    background: #ff9800;
+}
 
-        input:focus {
-            outline: none;
-            border-color: #1976d2;
-        }
+.delete {
+    background: #f44336;
+}
 
-        button {
-            width: 100%;
-            padding: 12px;
-            background-color: #2196f3;
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-size: 16px;
-            cursor: pointer;
-        }
+.edit, .delete {
+    padding: 8px 15px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+}
+</style>
 
-        button:hover {
-            background-color: #1565c0;
-        }
-
-        ul {
-            padding-left: 20px;
-        }
-
-        li {
-            background-color: #e3f2fd;
-            padding: 12px;
-            margin: 10px 0;
-            border-radius: 6px;
-            color: #333;
-        }
-    </style>
 </head>
 
 <body>
 
-    <h1>Thêm sản phẩm mới</h1>
+<div class="container">
 
-    <form action="process.php" method="post">
+    <h1>QUẢN LÝ SẢN PHẨM</h1>
 
-        <label for="productName">Tên sản phẩm:</label>
-        <input type="text" id="productName"
-               name="productName" required>
+    <!-- FORM THÊM VÀ SỬA -->
+    <form action="process.php" method="POST">
 
-        <br><br>
+        <h2>
+            <?php echo $editProduct ? "Sửa sản phẩm" : "Thêm sản phẩm mới"; ?>
+        </h2>
 
-        <label for="productPrice">Giá sản phẩm:</label>
-        <input type="number" id="productPrice"
-               name="productPrice" min="1" required>
+        <?php if ($editProduct): ?>
+            <input type="hidden" name="action" value="edit">
+            <input type="hidden" name="id"
+                   value="<?php echo htmlspecialchars($_GET['edit']); ?>">
+        <?php else: ?>
+            <input type="hidden" name="action" value="add">
+        <?php endif; ?>
+        <label>Tên sản phẩm:</label>
+        <input type="text"
+               name="productName"
+               placeholder="Nhập tên sản phẩm"
+               value="<?php echo htmlspecialchars($editProduct['name'] ?? ''); ?>"
+               required>
 
-        <br><br>
+        <label>Giá sản phẩm:</label>
 
-        <button type="submit">Thêm sản phẩm</button>
+        <input type="number"
+               name="productPrice"
+               placeholder="Nhập giá sản phẩm"
+               min="1"
+               value="<?php echo htmlspecialchars($editProduct['price'] ?? ''); ?>"
+               required>
+
+        <?php if ($editProduct): ?>
+
+            <button type="submit" class="add">
+                Cập nhật sản phẩm
+            </button>
+
+            <br><br>
+
+            <a href="index.php" class="cancel">Hủy sửa</a>
+
+        <?php else: ?>
+
+            <button type="submit" class="add">
+                Thêm sản phẩm
+            </button>
+
+        <?php endif; ?>
 
     </form>
 
-    <div id="productList">
+
+    <!-- DANH SÁCH SẢN PHẨM -->
+    <div class="product-list">
 
         <h2>Danh sách sản phẩm</h2>
 
-        <ul>
-            <?php
-            if (isset($_SESSION['products']) && count($_SESSION['products']) > 0) {
+        <table>
 
-                foreach ($_SESSION['products'] as $product) {
-                    echo "<li>";
-                    echo htmlspecialchars($product['name']);
-                    echo " - ";
-                    echo number_format($product['price']);
-                    echo " VND";
-                    echo "</li>";
-                }
+            <tr>
+                <th>STT</th>
+                <th>Tên sản phẩm</th>
+                <th>Giá sản phẩm</th>
+                <th>Thao tác</th>
+            </tr>
 
-            } else {
-                echo "<li>Chưa có sản phẩm nào.</li>";
-            }
-            ?>
-        </ul>
+            <?php if (!empty($_SESSION['products'])): ?>
+
+                <?php foreach ($_SESSION['products'] as $id => $product): ?>
+
+                    <tr>
+
+                        <td><?php echo $id + 1; ?></td>
+
+                        <td>
+                            <?php echo htmlspecialchars($product['name']); ?>
+                        </td>
+
+                        <td>
+                            <?php echo number_format($product['price']); ?> VND
+                        </td>
+
+                        <td>
+
+                            <div class="action">
+
+                                <!-- NÚT SỬA -->
+                                <a href="index.php?edit=<?php echo $id; ?>">
+                                    <button type="button" class="edit">
+                                        Sửa
+                                    </button>
+                                </a>
+
+                                <!-- NÚT XÓA -->
+                                <form action="process.php"
+                                      method="POST"
+                                      style="margin:0; padding:0; box-shadow:none;">
+
+                                    <input type="hidden"
+                                           name="action"
+                                           value="delete">
+
+                                    <input type="hidden"
+                                           name="id"
+                                           value="<?php echo $id; ?>">
+
+                                    <button type="submit"
+                                            class="delete"
+                                            onclick="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                        Xóa
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+                <?php endforeach; ?>
+
+            <?php else: ?>
+
+                <tr>
+                    <td colspan="4">Chưa có sản phẩm nào.</td>
+                </tr>
+
+            <?php endif; ?>
+
+        </table>
 
     </div>
+
+</div>
 
 </body>
 </html>
